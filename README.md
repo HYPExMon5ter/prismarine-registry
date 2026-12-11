@@ -6,6 +6,10 @@
 
 Creates an dynamic instance of node-minecraft-data.
 
+## About this fork
+
+A fork of [PrismarineJS/prismarine-registry](https://github.com/PrismarineJS/prismarine-registry) 1.12.0, made for [this Mineflayer fork](https://github.com/HYPExMon5ter/mineflayer). It reads the item ids of Bedrock 1.21.60 and newer, which are in a packet of their own: `handleStartGame` threw without them.
+
 ## Usage
 
 ```js
@@ -45,9 +49,11 @@ Mapping to dimension data object containing dimension `name`, `minY` and `height
 
 ### mcpe
 
-#### loadItemStates / writeItemStates
+#### handleStartGame / handleItemRegistry / writeItemStates
 
-* loads/writes data from an item states array inside the bedrock start game packet.
+* `handleStartGame` loads the item and block ids of the server from its `start_game` packet.
+* `handleItemRegistry` loads the item ids from the `item_registry` packet, where they are from 1.21.60 on.
+* `writeItemStates` returns the item states of these packets.
 
 ```js
 // In a client
@@ -58,13 +64,13 @@ const client = createClient({
   'host': '127.0.0.1'
 })
 
-client.on('start_game', ({ itemstates }) => {
-  registry.loadItemStates(itemstates);
-})
+client.on('start_game', packet => registry.handleStartGame(packet))
+client.on('item_registry', packet => registry.handleItemRegistry(packet)) // 1.21.60+
 
 // In a server
 server.on('connect', (client) => {
   const itemstates = registry.writeItemStates()
   client.write('start_game', { ...startGamePacket, itemstates })
+  client.write('item_registry', { itemstates }) // 1.21.60+
 })
 ```

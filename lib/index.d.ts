@@ -10,6 +10,7 @@ declare namespace loader {
   
   export interface RegistryBedrock extends IndexedData {
     handleStartGame(packet: any): void;
+    handleItemRegistry(packet: any): void;
     writeItemStates(): ItemState[];
   }
   
@@ -18,6 +19,8 @@ declare namespace loader {
     name: string
     runtime_id: number
     component_based: boolean
+    version?: string
+    nbt?: NBT
   }
 }
 
