@@ -30,7 +30,6 @@ async function main (version = '1.18') {
   }
 
   await collectPackets(version, Object.keys(handlers), (name, body) => handlers[name](version, body))
-  await new Promise(resolve => setTimeout(resolve, 5000))
   if (!loggedIn) {
     throw new Error('Did not login')
   }

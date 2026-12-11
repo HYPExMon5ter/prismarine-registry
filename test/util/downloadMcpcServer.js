@@ -27,9 +27,14 @@ async function startServer (version, port = 25569) {
     'level-type': 'flat'
   }
 
-  await new Promise(resolve => vServer.startServer(settings, resolve))
+  vServer.stop = () => new Promise(resolve => vServer.stopServer(resolve))
 
-  vServer.stop = async () => new Promise((resolve, reject) => vServer.stopServer(reject, resolve))
+  try {
+    await new Promise((resolve, reject) => vServer.startServer(settings, err => err ? reject(err) : resolve()))
+  } catch (err) {
+    await vServer.stop()
+    throw err
+  }
 
   return vServer
 }
